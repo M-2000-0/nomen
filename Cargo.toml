@@ -1,0 +1,13 @@
+[package]
+name = "nomen"
+version = "0.1.0"
+edition = "2021"
+description = "DNS stub resolver: wire format, safe name decompression, TTL cache, CLI"
+license = "MIT"
+
+[dependencies]
+
+[[bin]]
+name = "nomen"
+path = "src/main.rs"
+test = false
