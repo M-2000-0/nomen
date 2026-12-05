@@ -1,5 +1,7 @@
 # nomen
 
+[![CI](https://github.com/M-2000-0/nomen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/M-2000-0/nomen/actions/workflows/ci.yml)
+
 A DNS stub resolver written against the wire format: query construction, name decompression, TTL cache, `dig`-style CLI.
 
 **The failure it prevents:** treating DNS as a magical API. This repo demonstrates parsing hostile binary input safely — compression pointers that loop, truncated packets, and label lengths that overflow.
@@ -27,4 +29,8 @@ cargo run -- example.com --type AAAA --server 1.1.1.1 --timeout 2
 - Cache expiry at TTL boundaries and NXDOMAIN kept distinct from an empty answer.
 - Entirely offline: the test suite never opens a socket.
 
-Status: working, tests passing.
+Status: passing — 8 tests on CI ([run history](https://github.com/M-2000-0/nomen/actions)).
+
+---
+
+Part of a ten-repo systems portfolio — [M-2000-0](https://github.com/M-2000-0). MIT licensed.
