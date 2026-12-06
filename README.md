@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/M-2000-0/nomen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/M-2000-0/nomen/actions/workflows/ci.yml)
 
+Rust · ~800 lines of source · no dependencies, no `unsafe`
+
 A DNS stub resolver written against the wire format: query construction, name decompression, TTL cache, `dig`-style CLI.
 
 **The failure it prevents:** treating DNS as a magical API. This repo demonstrates parsing hostile binary input safely — compression pointers that loop, truncated packets, and label lengths that overflow.
@@ -12,6 +14,13 @@ A DNS stub resolver written against the wire format: query construction, name de
 - Name compression pointers: backwards-only targets, a 128-jump cap, and bounds checks on every read.
 - TTL-aware cache keyed by (name, qtype), with negative caching for NXDOMAIN; time is injected, so tests never sleep.
 - CLI that prints a zone-file-style answer; no dependencies, one binary.
+
+## Design notes
+
+- **Compression pointers only ever point backwards.** A pointer whose target is not strictly earlier in the packet is rejected, which makes loops impossible by construction; the 128-jump cap bounds the work even for a legal but pathological chain of pointers. Names are built by walking the links until a zero label, with a length check after every append.
+- **Every read is bounds-checked before it is used.** The parser never indexes a slice it has not proven long enough, so a truncated packet is an error value rather than a panic — the failure mode is "this response is malformed", not "this process died".
+- **Negative caching uses the SOA TTL.** NXDOMAIN is a real answer that deserves a lifetime; it is stored as a distinct `Cached::Negative` so "does not exist" is never confused with "exists, no records of this type".
+- **Time is injected as seconds.** The cache never reads the clock, so tests advance a number instead of sleeping and expiry boundaries are checked exactly.
 
 ## Usage
 
